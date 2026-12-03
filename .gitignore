@@ -1,0 +1,47 @@
+# --- Quartus (se genera al compilar; conserva .qpf, .qsf, .sdc y .qip)
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+*.qws
+*.rpt
+*.summary
+*.smsg
+*.pin
+*.jdi
+*.sld
+*.done
+*.sof
+*.pof
+*.jic
+*.rbf
+*.cdf
+*.bak
+*.qdf
+
+# --- Simulación (Active-HDL / ModelSim)
+work/
+*.wlf
+*.vcd
+*.asdb
+*.awc
+*.adf
+*.aws
+
+# --- Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Arduino
+build/
+
+# --- Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+~$*
