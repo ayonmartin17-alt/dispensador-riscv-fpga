@@ -2,8 +2,6 @@
 
 Proyecto final de **Sistemas Embebidos** (UDLAP, diciembre de 2026). El reporte está en `docs/`.
 
-Un procesador RISC-V multiciclo descrito en Verilog, ...
-
 Un procesador RISC-V multiciclo descrito en Verilog, que corre en una FPGA **DE10-Lite**, controla un dispensador de medicinas con cinco contenedores y tres dosis al día. Un **reloj simulado en Python** (un día dura 180 s en la demostración) y un **ESP32** agregan la alarma de cada dosis, una pausa para presionar el botón y una advertencia si una dosis se omite.
 
 **Video del funcionamiento:** https://youtu.be/K9QS3CesiQQ
@@ -161,7 +159,7 @@ El código del ESP32 también prevé tres botones físicos (GPIO 32, 33 y 18), u
 
 ![Línea de tiempo de una dosis](docs/img/linea_tiempo_dosis.png)
 
-- Un día simulado dura `--dia` segundos reales (300 s = 5 min), así que 1 hora simulada dura 12.5 s.
+- Un día simulado dura `--dia` segundos reales (300 s por omisión; 162 s en la demostración del reporte), así que 1 hora simulada dura 12.5 s con 300 s y 6.75 s con 162 s.
 - A las **8:00, 16:00 y 00:00** el reloj se detiene (`--pausa`) y suena la alarma: la ventana parpadea y el LED del ESP32 también.
 - Solo el botón de la dosis pendiente llega a la FPGA. Un botón equivocado, o uno presionado sin dosis pendiente, se ignora y se anota en el registro.
 - Después de la pausa el reloj sigue corriendo y el botón todavía se acepta durante 1 hora simulada. Si pasa ese tiempo sin presionarlo, aparece la **advertencia de dosis omitida**.
