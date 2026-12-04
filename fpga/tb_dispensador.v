@@ -4,7 +4,7 @@
 //
 // Usa tiempos CHICOS (1 "segundo" = 200 ciclos) para simular rapido.
 // Al final imprime PASA / FALLA en la consola.
-//
+// 
 // IMPORTANTE: los archivos programa_dispensador.txt y programa_ab_c.txt
 // deben estar en la carpeta donde corre la simulacion.
 // =====================================================================
