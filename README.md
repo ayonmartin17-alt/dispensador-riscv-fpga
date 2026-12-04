@@ -1,14 +1,24 @@
-# Dispensador de medicinas con procesador RISC-V en FPGA
+Proyecto final de **Sistemas Embebidos** (UDLAP, diciembre de 2026). El reporte está en `docs/`.
 
 Proyecto final de **Arquitecturas Computacionales** (UDLAP, noviembre de 2026).
 
-Un procesador RISC-V multiciclo descrito en Verilog, que corre en una FPGA **DE10-Lite**, controla un dispensador de medicinas con cinco contenedores y tres dosis al día. Un **reloj simulado en Python** (un día dura 5 minutos) y un **ESP32** agregan la alarma de cada dosis, una pausa para presionar el botón y una advertencia si una dosis se omite.
+Un procesador RISC-V multiciclo descrito en Verilog, que corre en una FPGA **DE10-Lite**, controla un dispensador de medicinas con cinco contenedores y tres dosis al día. Un **reloj simulado en Python** (un día dura 180 s en la demostración) y un **ESP32** agregan la alarma de cada dosis, una pausa para presionar el botón y una advertencia si una dosis se omite.
+
+**Video del funcionamiento:** https://youtu.be/K9QS3CesiQQ
 
 ![Montaje funcionando](docs/img/montaje_funcionando.jpg)
 
 ## Objetivo
 
-Implementar la ALU de un procesador RISC-V dentro de un sistema completo, de modo que el sistema se controle mediante ese procesador. El sistema elegido es un dispensador de medicinas: el procesador ejecuta un programa que lee los botones, decide qué pastillas se dispensan y actualiza los contadores, los displays y los LEDs.
+Diseñar e implementar en una FPGA un sistema embebido para dispensar medicinas, controlado por un procesador RISC-V propio, y complementarlo con una alarma de horario y detección de dosis omitida mediante un ESP32 y un programa en Python.
+
+Objetivos específicos:
+
+- Describir en Verilog un procesador RISC-V multiciclo (ALU, decodificador, unidad de control, banco de registros y memorias) e integrarlo en la tarjeta DE10-Lite.
+- Escribir en lenguaje máquina el programa que cuenta las pastillas, enciende los LEDs de dosis y avisa cuando quedan pocas.
+- Agregar un reloj simulado (un día de 180 s) con alarma, pausa y advertencia de dosis omitida, usando un ESP32 y Python como interfaz y supervisión.
+- Verificar el sistema con simulación, pruebas en la tarjeta y un análisis de tiempos y recursos.
+- Dejar el proyecto reproducible en un repositorio de GitHub.
 
 Objetivos específicos:
 
@@ -100,9 +110,9 @@ El repositorio guarda los fuentes (Verilog y el programa del procesador). No inc
 | `clk50` | entrada | Reloj de 50 MHz de la tarjeta |
 | `rst_n` | entrada | Botón de reset (activo en bajo), en el protoboard |
 | `btn_n[0]`, `btn_n[1]`, `btn_n[2]` | entrada | 3 pines de la GPIO, los que reciben los pulsos del ESP32 (activos en bajo) |
-| `led_disp[4:0]` | salida | LEDs de la tarjeta: qué pastillas se dispensaron |
-| `led_warn[4:0]` | salida | LEDs de la tarjeta: advertencia de poco stock |
-| `hex_par`, `hex_nap`, `hex_lor`, `hex_ibu`, `hex_asp` (`[6:0]`) | salida | Displays de 7 segmentos HEX0 a HEX4, uno por medicina (segmentos activos en bajo) |
+| `led_disp[4:0]` | salida | `LEDR4` a `LEDR0` (bit 4 = paracetamol, bit 0 = aspirina): qué pastillas se dispensaron |
+| `led_warn[4:0]` | salida | `LEDR9` a `LEDR5` (bit 4 = paracetamol, bit 0 = aspirina): advertencia de poco stock |
+| `hex_par`, `hex_nap`, `hex_lor`, `hex_ibu`, `hex_asp` (`[6:0]`) | salida | `HEX4`, `HEX3`, `HEX2`, `HEX1`, `HEX0`, en ese orden (segmentos activos en bajo) |
 
 4. Compila y programa la tarjeta con el programador de Quartus. Los displays deben mostrar `99999`.
 
@@ -119,8 +129,10 @@ El repositorio guarda los fuentes (Verilog y el programa del procesador). No inc
 ```bash
 cd python
 pip install -r requirements.txt
-python reloj_dispensador.py --puerto COM7
+python reloj_dispensador.py --puerto COM7 --dia 162 --pausa 6
 ```
+
+Con `--dia 162 --pausa 6` un día completo dura 180 s, que es la escala de demostración del reporte. Sin esas opciones, un día dura 300 s.
 
 Cierra el Serial Monitor antes de ejecutarlo, porque ocupa el puerto. Si no se da `--puerto`, el programa busca el ESP32 solo; si no lo encuentra, entra en **modo prueba** (todo funciona, pero solo imprime lo que mandaría).
 
@@ -194,8 +206,8 @@ El pulso dura 300 ms porque el procesador revisa los botones cada ~70 ms; uno m�
 - Sarahi Juárez García
 - Martín Ayón Castañeda
 
-Universidad de las Américas Puebla (UDLAP), Arquitecturas Computacionales.
+Universidad de las Américas Puebla (UDLAP), Sistemas Embebidos.
 
 ---
 
-**Nota sobre Quartus:** si recuperas el `.qpf` y el `.qsf` del proyecto original, cópialos a `fpga/` para conservar las asignaciones de pines exactas. No subas las carpetas generadas (`db/`, `incremental_db/`, `output_files/`); el `.gitignore` ya las ignora.
+**Nota sobre Quartus:** el proyecto de Quartus (`.qpf` y `.qsf`) no se incluye en el repositorio. Las asignaciones de pines se describen arriba por nombre de puerto y de tarjeta. Para `btn_n[0]`, `btn_n[1]` y `btn_n[2]` sirve cualquier pin GPIO libre del header, siempre que coincida con los cables del ESP32 (Tabla de conexiones).
