@@ -1,6 +1,8 @@
+# Dispensador de medicinas con procesador RISC-V en FPGA
+
 Proyecto final de **Sistemas Embebidos** (UDLAP, diciembre de 2026). El reporte está en `docs/`.
 
-Proyecto final de **Arquitecturas Computacionales** (UDLAP, noviembre de 2026).
+Un procesador RISC-V multiciclo descrito en Verilog, ...
 
 Un procesador RISC-V multiciclo descrito en Verilog, que corre en una FPGA **DE10-Lite**, controla un dispensador de medicinas con cinco contenedores y tres dosis al día. Un **reloj simulado en Python** (un día dura 180 s en la demostración) y un **ESP32** agregan la alarma de cada dosis, una pausa para presionar el botón y una advertencia si una dosis se omite.
 
@@ -19,14 +21,6 @@ Objetivos específicos:
 - Agregar un reloj simulado (un día de 180 s) con alarma, pausa y advertencia de dosis omitida, usando un ESP32 y Python como interfaz y supervisión.
 - Verificar el sistema con simulación, pruebas en la tarjeta y un análisis de tiempos y recursos.
 - Dejar el proyecto reproducible en un repositorio de GitHub.
-
-Objetivos específicos:
-
-- Describir en Verilog la ALU (suma, multiplicación, operaciones lógicas, corrimientos y comparación para los saltos) y los demás bloques del procesador: PC, ROM, IR, decoder, banco de registros y RAM.
-- Controlar esos bloques con una unidad de control multiciclo (máquina de estados que ejecuta cada instrucción en varios pasos).
-- Conectar el procesador con el exterior: los botones se leen como un registro y los contadores, displays y LEDs se escriben en otros registros.
-- Escribir en lenguaje máquina RISC-V el programa del dispensador y guardarlo en un archivo de texto que la ROM lee al iniciar.
-- Agregar un reloj simulado con alarma, conectado con un ESP32 y Python, sin modificar el procesador.
 
 ## ¿Qué hace?
 
@@ -174,13 +168,13 @@ El código del ESP32 también prevé tres botones físicos (GPIO 32, 33 y 18), u
 
 Tiempos (calculados a partir de los parámetros):
 
-| | `--dia 300` | `--dia 120` |
-|---|---|---|
-| 1 hora simulada | 12.5 s | 5 s |
-| De una dosis a la siguiente (8 h) | 100 s | 40 s |
-| Pausa en cada dosis | 6 s | 6 s |
-| Tiempo para presionar (pausa + 1 h simulada) | 18.5 s | 11 s |
-| Un día completo con las 3 pausas | 5 min 18 s | 2 min 18 s |
+| | `--dia 300` | `--dia 162` (demostración) | `--dia 120` |
+|---|---|---|---|
+| 1 hora simulada | 12.5 s | 6.75 s | 5 s |
+| De una dosis a la siguiente (8 h) | 100 s | 54 s | 40 s |
+| Pausa en cada dosis | 6 s | 6 s | 6 s |
+| Tiempo para presionar (pausa + 1 h simulada) | 18.5 s | 12.75 s | 11 s |
+| Un día completo con las 3 pausas | 5 min 18 s | 3 min | 2 min 18 s |
 
 ### Mensajes entre Python y el ESP32
 
@@ -194,7 +188,7 @@ Texto, una orden por línea, a 115200 baudios.
 | `P1`, `P2`, `P3` | ESP32 → Python | Botón físico presionado (si se conectan) |
 | `READY`, `OK Bn` | ESP32 → Python | El ESP32 arrancó / se envió el pulso `Bn` |
 
-El pulso dura 300 ms porque el procesador revisa los botones cada ~70 ms; uno más corto podría pasar sin verse. Las líneas hacia la FPGA son activas en bajo, igual que `btn_n`.
+El pulso dura 300 ms porque el procesador revisa los botones cada ~64 ms; uno más corto podría pasar sin verse. Las líneas hacia la FPGA son activas en bajo, igual que `btn_n`.
 
 ## Limitaciones
 
